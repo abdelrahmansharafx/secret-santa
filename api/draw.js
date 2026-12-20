@@ -1,12 +1,15 @@
 import { Redis } from "@upstash/redis";
 
-const redis = Redis.fromEnv();
+const redis = new Redis({
+  url: process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL,
+  token: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN,
+});
 
 const NAMES = [
   "Aliya","Asia","Aitan","Captain Malak","Captain Maryam","Captain Omar","Captain Zahran",
   "Farida Alaa","Farida Hossam","Fatma","Hala","Hana","Gouri Makhlouf","Julie","Gomana",
   "Khadija","Lamar","Laila Amr","Laila Mohamed","Laila Prince","Laila Wageeh","Laila Wardany",
-  "Malika","Nadine","Perla","Retaj","Roqaya","Sidra","Talia","Talin"
+  "Malika","Nadine","Perla","Retaj","Roqaya","Sidra","Talia","Talin","Judy","Fayrouz"
 ];
 
 // fixed pairings: who draws -> who they get
