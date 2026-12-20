@@ -9,6 +9,9 @@ const NAMES = [
   "مليكة","نادين","بيرلا","ريتاج","رقية","صدرة","تاليا","تالين"
 ];
 
+// fixed pairings: who draws -> who they get
+const FIXED = { "كابتن عمر": "تاليا" };
+
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -44,11 +47,25 @@ export default async function handler(req, res) {
     const raw = await redis.get("available");
     const available = typeof raw === "string" ? JSON.parse(raw) : raw;
 
-    const choices = shuffle(available.filter((n) => n !== me));
-    if (choices.length === 0) {
-      return res.status(410).json({ error: "مفيش أسماء متاحة" });
+    // names reserved for fixed pairings, so random draws never take them
+    const reserved = Object.values(FIXED);
+
+    let pick;
+    if (FIXED[me]) {
+      pick = FIXED[me];
+      if (!available.includes(pick)) {
+        return res.status(410).json({ error: "مفيش أسماء متاحة" });
+      }
+    } else {
+      const choices = shuffle(
+        available.filter((n) => n !== me && !reserved.includes(n))
+      );
+      if (choices.length === 0) {
+        return res.status(410).json({ error: "مفيش أسماء متاحة" });
+      }
+      pick = choices[0];
     }
-    const pick = choices[0];
+
     const updated = available.filter((n) => n !== pick);
 
     const locked = await redis.set("lock", "1", { nx: true, ex: 5 });
