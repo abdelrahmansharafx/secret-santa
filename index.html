@@ -1,38 +1,104 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سيكريت سانتا</title>
+<title>Swim Team Secret Santa</title>
 <style>
-  body { font-family: sans-serif; background:#fdf2f2; text-align:center; padding:24px; }
-  h1 { color:#b91c1c; }
-  select, button { font-size:18px; padding:12px; margin:8px; border-radius:10px; border:1px solid #ccc; width:80%; max-width:320px; }
-  button { background:#b91c1c; color:white; border:none; }
-  #result { font-size:28px; margin-top:24px; color:#166534; font-weight:bold; }
-  #error { color:#b91c1c; margin-top:16px; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    text-align: center;
+    color: #fff;
+    background: linear-gradient(180deg, #0b3d91 0%, #1388c9 55%, #5ec8e8 100%);
+    overflow-x: hidden;
+  }
+  .flake {
+    position: fixed; top: -20px; color: #fff; opacity: .85;
+    pointer-events: none; z-index: 0;
+    animation: fall linear infinite;
+  }
+  @keyframes fall { to { transform: translateY(110vh) translateX(30px); } }
+  .wrap { position: relative; z-index: 1; padding: 28px 18px 80px; }
+  .hat { font-size: 54px; }
+  h1 { margin: 0 0 6px; font-size: 32px; }
+  .sub { margin: 0 0 24px; font-size: 16px; opacity: .92; }
+  .card {
+    background: rgba(255,255,255,.15);
+    border: 2px solid rgba(255,255,255,.35);
+    border-radius: 22px;
+    padding: 22px 16px;
+    max-width: 380px;
+    margin: 0 auto;
+  }
+  label { display: block; margin-bottom: 8px; font-weight: 600; }
+  select {
+    width: 100%; font-size: 18px; padding: 13px;
+    border-radius: 14px; border: none; background: #fff; color: #0b3d91;
+  }
+  button {
+    width: 100%; margin-top: 16px; font-size: 19px; font-weight: 700;
+    padding: 14px; border: none; border-radius: 14px; cursor: pointer;
+    background: #d4202c; color: #fff; box-shadow: 0 4px 0 #8f1119;
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #8f1119; }
+  #result { margin-top: 22px; font-size: 20px; line-height: 1.5; }
+  #result .name {
+    display: block; margin-top: 8px; font-size: 34px; font-weight: 800;
+    background: #1f9d55; border-radius: 16px; padding: 12px;
+  }
+  #error {
+    margin-top: 16px; background: rgba(180,20,30,.85);
+    border-radius: 12px; padding: 10px; display: none;
+  }
+  .waves { position: fixed; bottom: 0; left: 0; right: 0; font-size: 34px; letter-spacing: 2px; z-index: 1; opacity: .9; }
 </style>
 </head>
 <body>
-<h1>سيكريت سانتا</h1>
-<p>اختاري اسمك وبعدين اضغطي سحب</p>
-<select id="me"></select><br>
-<button id="go">سحب</button>
-<div id="result"></div>
-<div id="error"></div>
+
+<div class="wrap">
+  <div class="hat">🎅🏊</div>
+  <h1>Swim Team Secret Santa</h1>
+  <p class="sub">Dive in and find out who you're getting a gift for</p>
+
+  <div class="card">
+    <label for="me">Pick your name</label>
+    <select id="me"></select>
+    <button id="go">Draw my name 🎁</button>
+    <div id="result"></div>
+    <div id="error"></div>
+  </div>
+</div>
+
+<div class="waves">🌊🌊🌊🌊🌊🌊🌊🌊</div>
 
 <script>
 const NAMES = [
-  "عالية","آسيا","ايتن","كابتن ملك","كابتن مريم","كابتن عمر","كابتن زهران",
-  "فريدة علاء","فريدة حسام","فاطمة","حلا","هنا","جوري مخلوف","جولي","جمانة",
-  "خديجة","لمار","ليلى عمرو","ليلى محمد","ليلى برنس","ليلى وجيه","ليلى ورداني",
-  "مليكة","نادين","بيرلا","ريتاج","رقية","صدرة","تاليا","تالين"
+  "Aliya","Asia","Aitan","Captain Malak","Captain Maryam","Captain Omar","Captain Zahran",
+  "Farida Alaa","Farida Hossam","Fatma","Hala","Hana","Gouri Makhlouf","Julie","Gomana",
+  "Khadija","Lamar","Laila Amr","Laila Mohamed","Laila Prince","Laila Wageeh","Laila Wardany",
+  "Malika","Nadine","Perla","Retaj","Roqaya","Sidra","Talia","Talin"
 ];
+
+const icons = ["❄", "❅", "❆"];
+for (let i = 0; i < 24; i++) {
+  const f = document.createElement("div");
+  f.className = "flake";
+  f.textContent = icons[i % 3];
+  f.style.left = Math.random() * 100 + "vw";
+  f.style.fontSize = 10 + Math.random() * 16 + "px";
+  f.style.animationDuration = 6 + Math.random() * 8 + "s";
+  f.style.animationDelay = -Math.random() * 10 + "s";
+  document.body.appendChild(f);
+}
 
 const select = document.getElementById("me");
 NAMES.forEach((n) => {
   const o = document.createElement("option");
-  o.value = n; o.textContent = n;
+  o.value = n;
+  o.textContent = n;
   select.appendChild(o);
 });
 
@@ -42,20 +108,38 @@ if (!deviceId) {
   localStorage.setItem("deviceId", deviceId);
 }
 
-document.getElementById("go").onclick = async () => {
-  document.getElementById("error").textContent = "";
-  const res = await fetch("/api/draw", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ me: select.value, deviceId })
-  });
-  const data = await res.json();
-  if (res.ok) {
-    document.getElementById("result").textContent =
-      (data.again ? "اسمك اللي طلع لك قبل كده: " : "طلع لك: ") + data.result;
-  } else {
-    document.getElementById("error").textContent = data.error || "حصل خطأ";
+const resultBox = document.getElementById("result");
+const errorBox = document.getElementById("error");
+const button = document.getElementById("go");
+
+button.onclick = async () => {
+  errorBox.style.display = "none";
+  resultBox.innerHTML = "";
+  button.disabled = true;
+
+  try {
+    const res = await fetch("/api/draw", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ me: select.value, deviceId })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      const intro = data.again
+        ? "You already drew. Your person is:"
+        : "You're gifting to:";
+      resultBox.innerHTML = intro + '<span class="name"></span>';
+      resultBox.querySelector(".name").textContent = data.result;
+    } else {
+      errorBox.textContent = data.error || "Something went wrong";
+      errorBox.style.display = "block";
+    }
+  } catch (e) {
+    errorBox.textContent = "Network problem, try again";
+    errorBox.style.display = "block";
   }
+  button.disabled = false;
 };
 </script>
 </body>
