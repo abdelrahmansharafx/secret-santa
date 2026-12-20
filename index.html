@@ -79,7 +79,7 @@ const NAMES = [
   "Aliya","Asia","Aitan","Captain Malak","Captain Maryam","Captain Omar","Captain Zahran",
   "Farida Alaa","Farida Hossam","Fatma","Hala","Hana","Gouri Makhlouf","Julie","Gomana",
   "Khadija","Lamar","Laila Amr","Laila Mohamed","Laila Prince","Laila Wageeh","Laila Wardany",
-  "Malika","Nadine","Perla","Retaj","Roqaya","Sidra","Talia","Talin"
+  "Malika","Nadine","Perla","Retaj","Roqaya","Sidra","Talia","Talin","Judy","Fayrouz"
 ];
 
 const icons = ["❄", "❅", "❆"];
@@ -95,52 +95,15 @@ for (let i = 0; i < 24; i++) {
 }
 
 const select = document.getElementById("me");
+
+const placeholder = document.createElement("option");
+placeholder.value = "";
+placeholder.textContent = "Choose your name";
+placeholder.disabled = true;
+placeholder.selected = true;
+select.appendChild(placeholder);
+
 NAMES.forEach((n) => {
   const o = document.createElement("option");
   o.value = n;
-  o.textContent = n;
-  select.appendChild(o);
-});
-
-let deviceId = localStorage.getItem("deviceId");
-if (!deviceId) {
-  deviceId = crypto.randomUUID();
-  localStorage.setItem("deviceId", deviceId);
-}
-
-const resultBox = document.getElementById("result");
-const errorBox = document.getElementById("error");
-const button = document.getElementById("go");
-
-button.onclick = async () => {
-  errorBox.style.display = "none";
-  resultBox.innerHTML = "";
-  button.disabled = true;
-
-  try {
-    const res = await fetch("/api/draw", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ me: select.value, deviceId })
-    });
-    const data = await res.json();
-
-    if (res.ok) {
-      const intro = data.again
-        ? "You already drew. Your person is:"
-        : "You're gifting to:";
-      resultBox.innerHTML = intro + '<span class="name"></span>';
-      resultBox.querySelector(".name").textContent = data.result;
-    } else {
-      errorBox.textContent = data.error || "Something went wrong";
-      errorBox.style.display = "block";
-    }
-  } catch (e) {
-    errorBox.textContent = "Network problem, try again";
-    errorBox.style.display = "block";
-  }
-  button.disabled = false;
-};
-</script>
-</body>
-</html>
+  o
