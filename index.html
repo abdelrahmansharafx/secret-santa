@@ -106,4 +106,59 @@ select.appendChild(placeholder);
 NAMES.forEach((n) => {
   const o = document.createElement("option");
   o.value = n;
-  o
+  o.textContent = n;
+  select.appendChild(o);
+});
+
+let deviceId = localStorage.getItem("deviceId");
+if (!deviceId) {
+  deviceId = crypto.randomUUID();
+  localStorage.setItem("deviceId", deviceId);
+}
+
+const resultBox = document.getElementById("result");
+const errorBox = document.getElementById("error");
+const button = document.getElementById("go");
+
+button.onclick = async () => {
+  errorBox.style.display = "none";
+  resultBox.innerHTML = "";
+
+  if (!select.value) {
+    errorBox.textContent = "Pick your name first";
+    errorBox.style.display = "block";
+    return;
+  }
+
+  const ok = confirm("Are you sure you are " + select.value + "? You can't change it later.");
+  if (!ok) return;
+
+  button.disabled = true;
+
+  try {
+    const res = await fetch("/api/draw", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ me: select.value, deviceId })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      const intro = data.again
+        ? "You already drew. Your person is:"
+        : "You're gifting to:";
+      resultBox.innerHTML = intro + '<span class="name"></span>';
+      resultBox.querySelector(".name").textContent = data.result;
+    } else {
+      errorBox.textContent = data.error || "Something went wrong";
+      errorBox.style.display = "block";
+    }
+  } catch (e) {
+    errorBox.textContent = "Network problem, try again";
+    errorBox.style.display = "block";
+  }
+  button.disabled = false;
+};
+</script>
+</body>
+</html>
