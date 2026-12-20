@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سيكريت سانتا</title>
+<style>
+  body { font-family: sans-serif; background:#fdf2f2; text-align:center; padding:24px; }
+  h1 { color:#b91c1c; }
+  select, button { font-size:18px; padding:12px; margin:8px; border-radius:10px; border:1px solid #ccc; width:80%; max-width:320px; }
+  button { background:#b91c1c; color:white; border:none; }
+  #result { font-size:28px; margin-top:24px; color:#166534; font-weight:bold; }
+  #error { color:#b91c1c; margin-top:16px; }
+</style>
+</head>
+<body>
+<h1>سيكريت سانتا</h1>
+<p>اختاري اسمك وبعدين اضغطي سحب</p>
+<select id="me"></select><br>
+<button id="go">سحب</button>
+<div id="result"></div>
+<div id="error"></div>
+
+<script>
+const NAMES = [
+  "عالية","آسيا","ايتن","كابتن ملك","كابتن مريم","كابتن عمر","كابتن زهران",
+  "فريدة علاء","فريدة حسام","فاطمة","حلا","هنا","جوري مخلوف","جولي","جمانة",
+  "خديجة","لمار","ليلى عمرو","ليلى محمد","ليلى برنس","ليلى وجيه","ليلى ورداني",
+  "مليكة","نادين","بيرلا","ريتاج","رقية","صدرة","تاليا","تالين"
+];
+
+const select = document.getElementById("me");
+NAMES.forEach((n) => {
+  const o = document.createElement("option");
+  o.value = n; o.textContent = n;
+  select.appendChild(o);
+});
+
+let deviceId = localStorage.getItem("deviceId");
+if (!deviceId) {
+  deviceId = crypto.randomUUID();
+  localStorage.setItem("deviceId", deviceId);
+}
+
+document.getElementById("go").onclick = async () => {
+  document.getElementById("error").textContent = "";
+  const res = await fetch("/api/draw", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ me: select.value, deviceId })
+  });
+  const data = await res.json();
+  if (res.ok) {
+    document.getElementById("result").textContent =
+      (data.again ? "اسمك اللي طلع لك قبل كده: " : "طلع لك: ") + data.result;
+  } else {
+    document.getElementById("error").textContent = data.error || "حصل خطأ";
+  }
+};
+</script>
+</body>
+</html>
