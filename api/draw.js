@@ -10,7 +10,7 @@ const NAMES = [
   "Farida Alaa","Farida Hossam","Fatma","Hala","Hana","Gouri Makhlouf","Julie","Gomana",
   "Khadija","Lamar","Laila Amr","Laila Mohamed","Laila Prince","Laila Wageeh","Laila Wardany",
   "Malika","Nadine","Perla","Retaj","Roqaya","Sidra","Talia","Talin","Judy","Fayrouz",
-  "Malak Tarek","Maryam"
+  "Malak Tarek","Maryam","Salma","Shaza"
 ];
 
 // fixed pairings: who draws -> who they get
