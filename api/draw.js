@@ -9,7 +9,8 @@ const NAMES = [
   "Aliya","Asia","Aitan","Captain Malak","Captain Maryam","Captain Omar","Captain Zahran",
   "Farida Alaa","Farida Hossam","Fatma","Hala","Hana","Gouri Makhlouf","Julie","Gomana",
   "Khadija","Lamar","Laila Amr","Laila Mohamed","Laila Prince","Laila Wageeh","Laila Wardany",
-  "Malika","Nadine","Perla","Retaj","Roqaya","Sidra","Talia","Talin","Judy","Fayrouz"
+  "Malika","Nadine","Perla","Retaj","Roqaya","Sidra","Talia","Talin","Judy","Fayrouz",
+  "Malak Tarek","Maryam"
 ];
 
 // fixed pairings: who draws -> who they get
@@ -47,29 +48,6 @@ export default async function handler(req, res) {
   await redis.set("available", JSON.stringify(NAMES), { nx: true });
 
   for (let attempt = 0; attempt < 5; attempt++) {
-    const raw = await redis.get("available");
-    const available = typeof raw === "string" ? JSON.parse(raw) : raw;
-
-    const reserved = Object.values(FIXED);
-
-    let pick;
-    if (FIXED[me]) {
-      pick = FIXED[me];
-      if (!available.includes(pick)) {
-        return res.status(410).json({ error: "No names left" });
-      }
-    } else {
-      const choices = shuffle(
-        available.filter((n) => n !== me && !reserved.includes(n))
-      );
-      if (choices.length === 0) {
-        return res.status(410).json({ error: "No names left" });
-      }
-      pick = choices[0];
-    }
-
-    const updated = available.filter((n) => n !== pick);
-
     const locked = await redis.set("lock", "1", { nx: true, ex: 5 });
     if (!locked) {
       await new Promise((r) => setTimeout(r, 200));
@@ -77,13 +55,42 @@ export default async function handler(req, res) {
     }
 
     try {
+      const raw = await redis.get("available");
+      let available = typeof raw === "string" ? JSON.parse(raw) : raw;
+
+      // add any new names that nobody has drawn yet
+      const taken = Object.values((await redis.hgetall("drawn")) || {});
+      const missing = NAMES.filter((n) => !available.includes(n) && !taken.includes(n));
+      available = available.concat(missing);
+
+      const reserved = Object.values(FIXED);
+
+      let pick;
+      if (FIXED[me]) {
+        pick = FIXED[me];
+        if (!available.includes(pick)) {
+          return res.status(410).json({ error: "No names left" });
+        }
+      } else {
+        const choices = shuffle(
+          available.filter((n) => n !== me && !reserved.includes(n))
+        );
+        if (choices.length === 0) {
+          return res.status(410).json({ error: "No names left" });
+        }
+        pick = choices[0];
+      }
+
+      const updated = available.filter((n) => n !== pick);
+
       await redis.set("available", JSON.stringify(updated));
       await redis.hset("drawn", { [me]: pick });
       await redis.set(`device:${deviceId}`, { me, result: pick });
+
+      return res.status(200).json({ result: pick, me });
     } finally {
       await redis.del("lock");
     }
-    return res.status(200).json({ result: pick, me });
   }
 
   return res.status(503).json({ error: "Try again in a second" });
